@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+
+# ─────────────────────────────────────────────
+# Virtual Environment
+# ─────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ─────────────────────────────────────────────
+# Jupyter Notebook
+# ─────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ─────────────────────────────────────────────
+# Environment Variables / Secrets
+# ─────────────────────────────────────────────
+.env
+.env.*
+*.env
+secrets.py
+config.py
+
+# ─────────────────────────────────────────────
+# IDEs & Editors
+# ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# ─────────────────────────────────────────────
+# OS-specific
+# ─────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ─────────────────────────────────────────────
+# Logs & Temporary files
+# ─────────────────────────────────────────────
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*~
+
+# ─────────────────────────────────────────────
+# Flask / Python web
+# ─────────────────────────────────────────────
+instance/
+.webassets-cache
+flask_session/
+
+# ─────────────────────────────────────────────
+# Coverage & Testing
+# ─────────────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+nosetests.xml
+coverage.xml
+*.cover

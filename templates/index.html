@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Song Recommendation System</title>
+    <meta name="description" content="Get personalized music recommendations by song name, artist, or mood.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-dark: #574fd6;
+            --accent: #ff6584;
+            --bg: #0f0e17;
+            --surface: #1a1a2e;
+            --card: #16213e;
+            --text: #fffffe;
+            --muted: #a7a9be;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: rgba(15,14,23,0.85) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 520px;
+            margin: 0 auto 2rem;
+        }
+
+        /* ── Search Card ── */
+        .search-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 620px;
+            margin: 0 auto 2rem;
+            box-shadow: 0 8px 40px rgba(108,99,255,0.12);
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+        .search-input-wrapper .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+        #queryInput {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #queryInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.2);
+        }
+        #queryInput::placeholder { color: var(--muted); }
+
+        .search-btn {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .search-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .search-btn:active { transform: translateY(0); }
+
+        /* ── Mood Tags ── */
+        .mood-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.2rem;
+        }
+        .mood-tag {
+            padding: 0.3rem 0.85rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .mood-tag:hover {
+            background: rgba(108,99,255,0.15);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .mood-tag.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* ── Alert ── */
+        .alert-error {
+            background: rgba(255,101,132,0.1);
+            border: 1px solid rgba(255,101,132,0.4);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            color: #ff6584;
+            margin-bottom: 1rem;
+        }
+
+        /* ── Results ── */
+        .results-header {
+            text-align: center;
+            margin: 2.5rem 0 1.5rem;
+        }
+        .results-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .search-type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .badge-mood  { background: rgba(108,99,255,0.2); color: var(--primary); }
+        .badge-artist{ background: rgba(255,101,132,0.2); color: var(--accent); }
+        .badge-song  { background: rgba(99,255,180,0.15); color: #63ffb4; }
+
+        /* ── Song Cards ── */
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            max-width: 960px;
+            margin: 0 auto 4rem;
+            padding: 0 1rem;
+        }
+        .song-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .song-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(108,99,255,0.15);
+            border-color: rgba(108,99,255,0.4);
+        }
+        .song-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            opacity: 0.6;
+            min-width: 28px;
+            text-align: center;
+        }
+        .song-info { flex: 1; overflow: hidden; }
+        .song-name {
+            font-weight: 600;
+            font-size: 0.97rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .song-artist {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .song-year {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--card);
+            border-radius: 6px;
+            padding: 0.2rem 0.5rem;
+            white-space: nowrap;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── Hint text ── */
+        .hint-text {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 0.6rem;
+            text-align: center;
+        }
+        .hint-text span {
+            display: inline-block;
+            margin: 0 0.3rem;
+            padding: 0.1rem 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 0.78rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">🎵 Song Recommender</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>Discover Your Music</h1>
+    <p>Search by a song name, an artist, or a mood — and get personalized recommendations instantly.</p>
+</div>
+
+<div class="container">
+    <div class="search-card">
+        {% if error %}
+        <div class="alert-error mb-3">
+            ⚠️ {{ error }}<br>
+            <small>Tip: Try a song name (e.g. "Recognize"), an artist (e.g. "Drake"), or a mood (e.g. "romantic").</small>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/recommend">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="queryInput"
+                    name="query"
+                    placeholder='Try "romantic", "Drake", or a song name...'
+                    value="{{ query or '' }}"
+                    list="songsList"
+                    autocomplete="off"
+                    required>
+                <datalist id="songsList">
+                    {% for song in songs %}
+                    <option value="{{ song }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <button type="submit" class="search-btn">Get Recommendations ✨</button>
+        </form>
+
+        <div class="hint-text">
+            Search by: <span>🎵 Song Name</span> <span>🎤 Artist</span> <span>🎭 Mood</span>
+        </div>
+
+        <!-- Mood quick-pick tags -->
+        <div class="mood-tags" id="moodTags">
+            {% for mood in moods %}
+            <span class="mood-tag {% if query and query.lower() == mood %}active{% endif %}"
+                  onclick="setMood('{{ mood }}')">
+                {{ mood.capitalize() }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if recommendations %}
+    <div class="results-header">
+        {% if search_type == 'mood' %}
+        <div class="search-type-badge badge-mood">🎭 Mood Search</div>
+        <h2>{{ recommendations|length }} songs matching "<strong>{{ query }}</strong>"</h2>
+        {% elif search_type == 'artist' %}
+        <div class="search-type-badge badge-artist">🎤 Artist Search</div>
+        <h2>Top songs by <strong>{{ query }}</strong></h2>
+        {% else %}
+        <div class="search-type-badge badge-song">🎵 Similar to Song</div>
+        <h2>Songs similar to "<strong>{{ query }}</strong>"</h2>
+        {% endif %}
+    </div>
+
+    <div class="songs-grid">
+        {% for song in recommendations %}
+        <div class="song-card">
+            <div class="song-number">{{ loop.index }}</div>
+            <div class="song-info">
+                <div class="song-name">{{ song.name }}</div>
+                <div class="song-artist">{{ song.artists }}</div>
+            </div>
+            <div class="song-year">{{ song.year }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<footer>
+    &copy; 2025 Song Recommender &middot; Powered by Spotify Dataset &amp; Machine Learning
+</footer>
+
+<script>
+    function setMood(mood) {
+        document.getElementById('queryInput').value = mood;
+        // Highlight active tag
+        document.querySelectorAll('.mood-tag').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
